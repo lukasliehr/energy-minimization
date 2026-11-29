@@ -50,18 +50,17 @@ export function inverse(x, y, z, frame, out, o = 0) {
  * The picture of the shorter arc of the great circle from point i to point j of Y: a
  * list of pieces, each a list of numbers x, y, z, x, y, z, ... The arc has two pieces if
  * it passes through the boundary of the ball. It leaves the ball there and comes back
- * in at the opposite place.
+ * in at the opposite place. Near the boundary the picture of the arc moves fast, so the
+ * arc gets more samples there.
  */
 export function arc(Y, i, j, frame, segments = 32) {
   let dot = 0;
   for (let k = 0; k < 4; k++) dot += Y[4 * i + k] * Y[4 * j + k];
   const omega = Math.acos(Math.max(-1, Math.min(1, dot)));
   const sine = Math.sin(omega);
-  const y = new Float64Array(4), p = new Float64Array(3);
-  const pieces = [[]];
-  let last = null;
-  for (let m = 0; m <= segments; m++) {
-    const t = m / segments;
+  const y = new Float64Array(4);
+  /** The picture of the point at the share t of the way, or null on the boundary, which has no place. */
+  const at = (t) => {
     const wa = sine > 1e-9 ? Math.sin((1 - t) * omega) / sine : 1 - t;
     const wb = sine > 1e-9 ? Math.sin(t * omega) / sine : t;
     let norm2 = 0;
@@ -71,17 +70,41 @@ export function arc(Y, i, j, frame, segments = 32) {
     }
     const scale = 1 / Math.sqrt(norm2);
     for (let k = 0; k < 4; k++) y[k] *= scale;
+    const p = [0, 0, 0];
     imagePoint(y, 0, frame, p, 0);
-    const r = Math.hypot(p[0], p[1], p[2]);
-    if (r > 0.9995) continue;                       // the boundary itself has no place
-    if (last && Math.hypot(p[0] - last[0], p[1] - last[1], p[2] - last[2]) > 0.5) {
+    return Math.hypot(p[0], p[1], p[2]) > 0.9995 ? null : p;
+  };
+  const apart = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
+  const samples = [];
+  /** The samples after t0 up to t1. A long step is halved, up to five times. */
+  const fill = (t0, p0, t1, p1, depth) => {
+    if (depth < 5 && (!p0 || !p1 || apart(p0, p1) > 0.05)) {
+      const t = (t0 + t1) / 2, p = at(t);
+      fill(t0, p0, t, p, depth + 1);
+      fill(t, p, t1, p1, depth + 1);
+    } else if (p1) {
+      samples.push(p1);
+    }
+  };
+  let t0 = 0, p0 = at(0);
+  if (p0) samples.push(p0);
+  for (let m = 1; m <= segments; m++) {
+    const t1 = m / segments, p1 = at(t1);
+    fill(t0, p0, t1, p1, 0);
+    t0 = t1;
+    p0 = p1;
+  }
+  const pieces = [[]];
+  let last = null;
+  for (const p of samples) {
+    if (last && apart(p, last) > 0.5) {
       // Through the boundary: end this piece on the boundary and start the next one there.
-      const lr = Math.hypot(last[0], last[1], last[2]);
+      const lr = Math.hypot(last[0], last[1], last[2]), r = Math.hypot(p[0], p[1], p[2]);
       pieces[pieces.length - 1].push(last[0] / lr, last[1] / lr, last[2] / lr);
       pieces.push([p[0] / r, p[1] / r, p[2] / r]);
     }
     pieces[pieces.length - 1].push(p[0], p[1], p[2]);
-    last = [p[0], p[1], p[2]];
+    last = p;
   }
   return pieces.filter((piece) => piece.length >= 6);
 }

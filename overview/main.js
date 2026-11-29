@@ -10,9 +10,14 @@ import { picture, sceneOptions } from '../shared/display.js';
 import { problem as eightPoints } from '../8-S2/src/problem.js';
 import { problem as elevenPoints } from '../11-S2/src/problem.js';
 import { problem as fourteenPoints } from '../14-S2/src/problem.js';
+import { problem as sixPointsS3 } from '../6-S3/src/problem.js';
+import { problem as sevenPointsS3 } from '../7-S3/src/problem.js';
 import { problem as ninePointsS3 } from '../9-S3/src/problem.js';
 
-const problems = { '8-S2': eightPoints, '11-S2': elevenPoints, '14-S2': fourteenPoints, '9-S3': ninePointsS3 };
+const problems = {
+  '8-S2': eightPoints, '11-S2': elevenPoints, '14-S2': fourteenPoints,
+  '6-S3': sixPointsS3, '7-S3': sevenPointsS3, '9-S3': ninePointsS3,
+};
 const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const overview = document.querySelector('.overview');
 const tiles = [...document.querySelectorAll('.tile')];

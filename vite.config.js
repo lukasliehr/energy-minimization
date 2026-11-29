@@ -16,6 +16,8 @@ export default defineConfig({
     rolldownOptions: {
       input: {
         index: 'index.html',
+        '6-S3': '6-S3/index.html',
+        '7-S3': '7-S3/index.html',
         '8-S2': '8-S2/index.html',
         '9-S3': '9-S3/index.html',
         '11-S2': '11-S2/index.html',

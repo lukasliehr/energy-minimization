@@ -189,8 +189,9 @@ export class SphereScene {
   _buildEdges() {
     const geometry = new THREE.CylinderGeometry(1, 1, 1, 10, 1, true);
     const material = new THREE.MeshBasicMaterial({ color: 0xffffff });
-    // A straight line is one cylinder. A curved line consists of up to 36 short ones.
-    this.edges = new THREE.InstancedMesh(geometry, material, ((this.n * (this.n - 1)) / 2) * (this.inside ? 36 : 1));
+    // A straight line is one cylinder. A curved line consists of 32 short ones, and of
+    // more where it runs near the boundary of the ball. There is room for 64 on average.
+    this.edges = new THREE.InstancedMesh(geometry, material, ((this.n * (this.n - 1)) / 2) * (this.inside ? 64 : 1));
     this.edges.count = 0;
     this.edges.frustumCulled = false;
     this.scene.add(this.edges);

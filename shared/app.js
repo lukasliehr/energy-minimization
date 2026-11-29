@@ -43,6 +43,10 @@ export function start(problem) {
   // Motions are timed for eight points. With more points the same motion is a longer path.
   const scale = Math.sqrt(N / 8);
   const view = problem.view;
+  // Most problems have one minimizer. A problem with several lists them as
+  // problem.minimizers, each with make(s) and groups, and tells them apart by
+  // problem.shapeOf(groups). The first one is what the page shows at the start.
+  const minimizers = problem.minimizers ?? [{ make: problem.minimizer, groups: problem.minimizerGroups }];
 
   // The bar for s: the first third runs linearly from the logarithmic energy (s = 0)
   // to the Coulomb energy (s = 1), the rest grows quadratically up to S_MAX.
@@ -52,12 +56,15 @@ export function start(problem) {
   const initial = fixedExponent ?? problem.exponent.initial;
   const state = {
     s: initial,
-    minimizer: problem.minimizer(initial),
+    // The minimizer that the page shows or showed last: its number, and its points in
+    // the position of the description.
+    shape: 0,
+    minimizer: minimizers[0].make(initial),
     eMin: 0,
     competitorExcess: 1,
     fRef: 1,
-    Y: problem.minimizer(initial),
-    groups: problem.minimizerGroups.slice(),
+    Y: minimizers[0].make(initial),
+    groups: minimizers[0].groups.slice(),
     // 'optimum': congruent to the minimizer. 'symmetric': the competitor in the position
     // in which problem.competitor makes it. 'free': anything else.
     mode: 'optimum',
@@ -127,9 +134,10 @@ export function start(problem) {
   function setExponent(value, syncSlider = true) {
     const s = fixedExponent ?? Math.max(0, Math.min(S_MAX, round2(value)));
     state.s = s;
-    state.minimizer = problem.minimizer(s);
+    state.minimizer = minimizers[state.shape].make(s);
     state.eMin = energy(state.minimizer, s);
-    state.competitorExcess = energy(problem.competitor.make(s), s) - state.eMin;
+    // The unit of the energy line: the excess of the competitor, or a given one.
+    state.competitorExcess = problem.competitor ? energy(problem.competitor.make(s), s) - state.eMin : problem.excessScale;
     state.fRef = referenceForce(state.minimizer, s);
     // Follow the minimizer as the exponent changes.
     if (state.mode === 'optimum' && !state.morph) problem.follow?.(state.Y, state.groups, s);
@@ -227,7 +235,7 @@ export function start(problem) {
       record(1e-12);
       if (excess() <= OPTIMAL_TOLERANCE) break;
       // An equilibrium that is not a minimizer. Leave it by a small move.
-      if (mode === 'symmetric' && round === 0 && problem.competitor.twist) {
+      if (mode === 'symmetric' && round === 0 && problem.competitor?.twist) {
         // A small twist keeps the symmetry, so the competitor turns into the minimizer as a whole.
         Y.set(problem.competitor.twist(Y));
       } else {
@@ -248,12 +256,14 @@ export function start(problem) {
     // can come in gradually on the way instead of switching on arrival.
     const last = path.frames[path.frames.length - 1];
     const groups = (path.reachesMinimum && problem.detectGroups(last, state.groups)) || null;
+    // Which of the minimizers the way ends on.
+    const shape = groups ? (problem.shapeOf?.(groups) ?? 0) : state.shape;
     // On the three-sphere the picture turns on the way, so that the minimizer ends up in
     // the same place of the picture as before. A turn of the picture changes no distance.
-    const poseTo = (groups && problem.pose?.(last, groups, state.pose)) || null;
+    const poseTo = (groups && problem.pose?.(last, groups, state.pose, shape)) || null;
     if (poseTo) {
       // The way ends on the exact copy of the minimizer, with the labels of the points as they are.
-      const copy = transform(poseTo, state.minimizer), exact = new Float64Array(D * N);
+      const copy = transform(poseTo, minimizers[shape].make(state.s)), exact = new Float64Array(D * N);
       bestMatching(copy, last).forEach((m, i) => {
         for (let k = 0; k < D; k++) exact[D * m + k] = copy[D * i + k];
       });
@@ -263,7 +273,7 @@ export function start(problem) {
       path.lengths.push(path.length + Math.sqrt(d2));
       path.length += Math.sqrt(d2);
     }
-    state.relax = { ...path, groups, poseFrom: state.pose, poseTo, start: performance.now(), duration, index: 0 };
+    state.relax = { ...path, groups, shape, poseFrom: state.pose, poseTo, start: performance.now(), duration, index: 0 };
     scene?.startGroupTransition(groups || state.groups);
     state.dirty = true;
   }
@@ -277,7 +287,11 @@ export function start(problem) {
     if (u >= 1 || frames.length === 1) {
       state.Y.set(frames[frames.length - 1]);
       state.relax = null;
-      if (relax.groups) state.groups = relax.groups;
+      if (relax.groups) {
+        state.groups = relax.groups;
+        state.shape = relax.shape;
+        state.minimizer = minimizers[relax.shape].make(state.s);
+      }
       scene?.setGroups(state.groups);
       state.mode = relax.groups ? 'optimum' : 'free';
     } else {
@@ -297,8 +311,22 @@ export function start(problem) {
     return value < 0.0005 ? '<0.001' : `+${value.toFixed(3)}`;
   }
 
+  // On a page with several minimizers the marks of the bar are named after the parts of
+  // the one that the page shows.
+  let named = 0;
+  function nameMarks() {
+    if (!view?.labels || named === state.shape) return;
+    named = state.shape;
+    document.querySelectorAll('[data-view]').forEach((button, k) => {
+      button.textContent = view.labels[named][k];
+      // The new name fades in.
+      button.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: 'ease' });
+    });
+  }
+
   function refresh() {
     const { Y, s } = state;
+    nameMarks();
     const value = energy(Y, s);
     state.excess = value - state.eMin;
     forces(Y, s, F);
@@ -386,10 +414,19 @@ export function start(problem) {
     });
   }
 
-  $('btn-optimum').addEventListener('click', () => {
-    morphTo(posed(state.minimizer), { mode: 'optimum', groups: problem.minimizerGroups });
+  /** Move the points to one of the minimizers, in the position in which the page shows it. */
+  function showMinimizer(index, duration) {
+    state.shape = index;
+    state.minimizer = minimizers[index].make(state.s);
+    morphTo(posed(state.minimizer), { mode: 'optimum', groups: minimizers[index].groups }, duration);
+  }
+
+  $('btn-optimum').addEventListener('click', () => showMinimizer(0));
+  // A further minimizer has a button with its number.
+  document.querySelectorAll('[data-minimizer]').forEach((button) => {
+    button.addEventListener('click', () => showMinimizer(Number(button.dataset.minimizer)));
   });
-  $('btn-competitor').addEventListener('click', () => {
+  $('btn-competitor')?.addEventListener('click', () => {
     morphTo(posed(problem.competitor.make(state.s)), { mode: 'symmetric', groups: problem.competitor.groups });
   });
   $('btn-random').addEventListener('click', () => {
@@ -403,24 +440,26 @@ export function start(problem) {
 
   /**
    * Bring the page back to what it shows at first, within the given time in milliseconds:
-   * the minimizer in its first position, for the first exponent, with the bar in its
-   * first position and without zoom. A page inside the overview does this while it
+   * the first minimizer in its first position, for the first exponent, with the bar in
+   * its first position and without zoom. A page inside the overview does this while it
    * closes, because this is what its figure on the overview shows. Gives a promise that
    * is kept when everything has arrived, or null if nothing has to move.
    */
   function restore(duration) {
-    const target = posed(problem.minimizer(initial));
+    const target = posed(minimizers[0].make(initial));
     const matching = bestMatching(state.Y, target);
     let apart = Boolean(state.morph || state.relax);
     for (let i = 0; i < N && !apart; i++) {
       const j = matching[i];
-      apart = state.groups[i] !== problem.minimizerGroups[j];
+      apart = state.groups[i] !== minimizers[0].groups[j];
       for (let k = 0; k < D; k++) apart ||= Math.abs(state.Y[D * i + k] - target[D * j + k]) > 1e-7;
     }
     const zoom = scene?.zoom ?? 1;
     const turned = Boolean(view) && state.view !== view.initial;
     if (!apart && !turned && state.s === initial && Math.abs(zoom - 1) < 1e-3) return null;
-    if (apart) morphTo(target, { mode: 'optimum', groups: problem.minimizerGroups }, duration);
+    state.shape = 0;
+    state.minimizer = minimizers[0].make(state.s);
+    if (apart) morphTo(target, { mode: 'optimum', groups: minimizers[0].groups }, duration);
     // All motions run on the same clock, so that they end in the same frame.
     const start = state.morph?.start ?? performance.now();
     if (turned) state.viewMove = { from: state.view, to: view.initial, start, duration };

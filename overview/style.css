@@ -1,13 +1,18 @@
-/* The overview: the figures side by side, centred on the page. */
+/* The overview: the figures in rows of at most three, centred on the page. On a wide
+   window the first row has the problems on the sphere and the second row those on the
+   three-sphere. */
 
 .overview {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  align-content: center;
   justify-content: center;
-  gap: 32px 36px;
+  gap: 20px 36px;
+  max-width: 1040px;
   min-height: 100dvh;
-  padding: 48px 24px;
+  margin: 0 auto;
+  padding: 32px 24px;
 }
 
 .tile {
@@ -22,8 +27,10 @@
 
 .tile canvas {
   display: block;
-  width: min(290px, 80vw);
-  height: min(290px, 80vw);
+  /* Two rows fit into the height of the window where it is not too low. */
+  --size: min(290px, 80vw, max(210px, 36dvh));
+  width: var(--size);
+  height: var(--size);
   /* The click goes to the link. */
   pointer-events: none;
 }
