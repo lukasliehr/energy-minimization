@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lines through the origin in three dimensions</title>
+    <meta name="description" content="Interactive companion to the classification of the optimal configurations of 4 to 12 lines through the origin in three dimensions: the lines whose smallest angle is as large as possible. Choose the number of lines, turn the picture, drag a line and watch the coherence rise above its minimum." />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" as="font" type="font/woff2" href="../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2" crossorigin />
+    <link rel="stylesheet" href="../shared/style.css" />
+  </head>
+  <body>
+    <main>
+      <section class="stage" aria-label="Interactive visualization">
+        <div class="view">
+          <nav class="links" aria-label="Links">
+            <a class="back" href="../" aria-label="Back to the overview"><span aria-hidden="true">← </span>Back</a>
+            <a href="https://hexagonmath.org/2611.01288v1" target="_blank" rel="noopener">Paper<span aria-hidden="true"> ↗</span></a>
+            <a href="https://github.com/henrycohn/line-packings" target="_blank" rel="noopener">Repository<span aria-hidden="true"> ↗</span></a>
+          </nav>
+
+          <h1 class="sr-only">Lines through the origin in three dimensions whose smallest angle is as large as possible</h1>
+
+          <canvas id="scene" aria-label="Lines through the centre of a sphere, each with its two ends on the sphere. Drag an end to move its line, drag the background to rotate."></canvas>
+          <p class="fallback" id="fallback" hidden>This visualization needs WebGL, which is not available in this browser.</p>
+        </div>
+
+        <div class="trace-row">
+          <canvas id="trace" class="trace" aria-label="Coherence above the minimum during the last ten seconds. The line rises as the lines move away from the optimal configuration."></canvas>
+        </div>
+
+        <div class="dock">
+          <div class="meter" role="status" aria-live="off">
+            <span class="meter-name" id="energy-name">Coherence of 12 lines</span>
+            <span class="meter-value" id="energy-value">0.745</span>
+            <span class="status" id="status" data-state="good"><span class="status-icon" aria-hidden="true">✓</span><span id="status-text">minimum</span></span>
+          </div>
+
+          <div class="exponent">
+            <div class="marks" id="stop-marks"></div>
+            <input type="range" id="stop-slider" min="0" max="9" step="1" value="9" aria-label="Number of lines" />
+          </div>
+
+          <div class="actions">
+            <div class="group" role="group" aria-label="Go to">
+              <button type="button" id="btn-optimum">Minimizer</button>
+              <button type="button" id="btn-random">Random</button>
+            </div>
+            <button class="btn primary" type="button" id="btn-relax" disabled>
+              <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="currentColor" /></svg>
+              Minimize
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

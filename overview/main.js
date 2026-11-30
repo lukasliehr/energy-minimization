@@ -1,25 +1,28 @@
-// The overview: one small turning figure for each problem, which leads to its page.
-// To add a problem, import its description here and add a tile to index.html.
-
-import '@fontsource-variable/inter';
-import '../shared/style.css';
-import './style.css';
+// The pages with figures: the start page with the most recent results and one page for
+// each category. Each has small turning figures, one for a problem, which lead to the
+// pages of the problems. To add a problem, import its description here and add a tile
+// to the page of its category.
 
 import { SphereScene } from '../shared/scene.js';
-import { picture, sceneOptions } from '../shared/display.js';
+import { endGroups, linePicture, lineSceneOptions, picture, sceneOptions } from '../shared/display.js';
 import { problem as eightPoints } from '../8-S2/src/problem.js';
 import { problem as elevenPoints } from '../11-S2/src/problem.js';
 import { problem as fourteenPoints } from '../14-S2/src/problem.js';
 import { problem as sixPointsS3 } from '../6-S3/src/problem.js';
 import { problem as sevenPointsS3 } from '../7-S3/src/problem.js';
 import { problem as ninePointsS3 } from '../9-S3/src/problem.js';
+import { problem as tenPointsS3 } from '../10-S3/src/problem.js';
+import { problem as linesR3 } from '../lines-R3/src/problem.js';
 
 const problems = {
   '8-S2': eightPoints, '11-S2': elevenPoints, '14-S2': fourteenPoints,
-  '6-S3': sixPointsS3, '7-S3': sevenPointsS3, '9-S3': ninePointsS3,
+  '6-S3': sixPointsS3, '7-S3': sevenPointsS3, '9-S3': ninePointsS3, '10-S3': tenPointsS3,
+  'lines-R3': linesR3,
 };
 const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const overview = document.querySelector('.overview');
+// Everything on the page except a page that is open: it fades and cannot be used while one is.
+const body = document.body;
+const parts = [document.querySelector('.masthead'), document.querySelector('.overview')];
 const tiles = [...document.querySelectorAll('.tile')];
 const scenes = new Map();          // the scene of each tile that has one
 let drawing = true;
@@ -30,16 +33,8 @@ for (const tile of tiles) {
   tile.setAttribute('href', tile.href);
   const canvas = tile.querySelector('canvas');
   const problem = problems[canvas.dataset.problem];
-  const minimizer = problem.minimizer(problem.exponent.fixed ?? problem.exponent.initial);
-  // A problem on the three-sphere is shown at the starting position of its bar.
-  const { positions, faces, edges } = picture(problem, minimizer, problem.view?.frame(problem.view.initial));
   try {
-    const scene = new SphereScene(canvas, { ...sceneOptions(problem), interactive: false });
-    scene.applyColors();
-    scene.setGroups(problem.minimizerGroups);
-    scene.setPositions(positions);
-    scene.setFaces(faces);
-    scene.setEdges(edges);
+    const scene = problem.kind === 'lines' ? linesScene(canvas, problem) : pointsScene(canvas, problem);
     scene.setAutoRotate(!calm);
     scenes.set(tile, scene);
   } catch (error) {
@@ -48,8 +43,41 @@ for (const tile of tiles) {
   }
 }
 
+/** The figure of a problem about points: its minimizer. */
+function pointsScene(canvas, problem) {
+  const minimizer = problem.minimizer(problem.exponent.fixed ?? problem.exponent.initial);
+  // A problem on the three-sphere is shown at the starting position of its bar.
+  const { positions, faces, edges } = picture(problem, minimizer, problem.view?.frame(problem.view.initial));
+  const scene = new SphereScene(canvas, { ...sceneOptions(problem), interactive: false });
+  scene.applyColors();
+  scene.setGroups(problem.minimizerGroups);
+  scene.setPositions(positions);
+  scene.setFaces(faces);
+  scene.setEdges(edges);
+  return scene;
+}
+
+/** The figure of a problem about lines: the configuration that its page shows at the start. */
+function linesScene(canvas, problem) {
+  const { n, lines, coherence, free } = problem.configurations[problem.initial];
+  const count = lineSceneOptions(problem).count / 2;
+  const Y = new Float64Array(3 * count), lengths = new Float64Array(count).fill(1, 0, n);
+  Y.set(lines);
+  const { positions, sizes, faces, edges } = linePicture(problem, Y, lengths, coherence);
+  const scene = new SphereScene(canvas, { ...lineSceneOptions(problem), interactive: false });
+  scene.applyColors();
+  scene.setGroups(endGroups(Array.from({ length: count }, (_, k) => (k === free ? 1 : 0))));
+  scene.setPositions(positions);
+  scene.setSizes(sizes);
+  scene.setFaces(faces);
+  scene.setEdges(edges);
+  return scene;
+}
+
 function frame() {
   if (drawing) for (const scene of scenes.values()) scene.render();
+  // The figures appear once they are drawn.
+  body.classList.add('ready');
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
@@ -168,8 +196,8 @@ function open(tile) {
   const page = { tile, frame, phase: 'loading', since: performance.now(), leaving: false };
   shown = page;
   tile.classList.add('chosen');
-  overview.classList.add('away');
-  overview.inert = true;
+  body.classList.add('away');
+  for (const part of parts) part.inert = true;
   if (frame.dataset.ready) arrive(page);
   // If the page does not answer, load it in the ordinary way. The window has its address already.
   setTimeout(() => {
@@ -244,8 +272,8 @@ async function leave(page) {
   }
   frame.remove();
   tile.classList.remove('chosen');
-  overview.classList.remove('away');
-  overview.inert = false;
+  body.classList.remove('away');
+  for (const part of parts) part.inert = false;
   tile.focus({ preventScroll: true });
   shown = null;
   follow();                        // the address may have changed in the meantime

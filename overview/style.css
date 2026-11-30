@@ -1,18 +1,94 @@
-/* The overview: the figures in rows of at most three, centred on the page. On a wide
-   window the first row has the problems on the sphere and the second row those on the
-   three-sphere. */
+/* The pages with figures: the start page with the most recent results and one page for
+   each category. All have the title and the choice of the category at the top, and the
+   figures in a row, centred in what is left of the window. */
+
+@view-transition { navigation: auto; }
+
+.listing {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-height: 100dvh;
+}
+
+.masthead {
+  display: grid;
+  justify-items: center;
+  gap: 20px;
+  padding: 44px 24px 0;
+  text-align: center;
+}
+
+.site-title {
+  margin: 0;
+  font-size: clamp(22px, 2.5vw, 30px);
+  font-weight: 650;
+  line-height: 1.22;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+
+.site-title a { text-decoration: none; }
+/* On a wide window the first part of the title is one line, and the rest the second. */
+.site-title .keep { display: block; white-space: nowrap; }
+
+/* The letters for the spheres and the real numbers, as in blackboard bold. */
+.bb { font-family: "STIX Two Math", "Cambria Math", "Noto Sans Math", "Apple Symbols", "Segoe UI Symbol", var(--serif); }
+
+/* The categories share one outline, like the buttons of a page. */
+.categories {
+  display: flex;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--surface-raised);
+  overflow: hidden;
+}
+
+.categories a {
+  padding: 8px 16px;
+  color: var(--ink-2);
+  font-size: 14px;
+  font-weight: 550;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.15s, color 0.15s;
+}
+
+.categories a + a { border-left: 1px solid var(--border); }
+.categories a:hover { background: var(--fill); color: var(--ink); }
+.categories a:focus-visible { outline-offset: -2px; }
+.categories a[aria-current="page"] { background: var(--ink); color: var(--surface-raised); }
 
 .overview {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  align-content: center;
+  flex-direction: column;
   justify-content: center;
-  gap: 20px 36px;
-  max-width: 1040px;
-  min-height: 100dvh;
+  gap: 34px;
+  width: 100%;
+  max-width: 1320px;
   margin: 0 auto;
-  padding: 32px 24px;
+  /* More room below than above: the figures sit a little above the middle. */
+  padding: 28px 24px 11dvh;
+}
+
+.part {
+  display: grid;
+  justify-items: center;
+  gap: 30px;
+}
+
+.part-title {
+  margin: 0;
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.tiles {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px 28px;
 }
 
 .tile {
@@ -27,16 +103,21 @@
 
 .tile canvas {
   display: block;
-  /* Two rows fit into the height of the window where it is not too low. */
-  --size: min(290px, 80vw, max(210px, 36dvh));
+  /* Four figures fit into the width of the window, and a row into its height below the title. */
+  --size: min(280px, calc((min(100vw, 1320px) - 132px) / 4), max(190px, 38dvh));
   width: var(--size);
   height: var(--size);
   /* The click goes to the link. */
   pointer-events: none;
+  /* A figure appears once it is drawn, see main.js. */
+  opacity: 0;
+  transition: opacity 0.25s ease;
 }
 
+.ready .tile canvas { opacity: 1; }
+
 .tile-label {
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 550;
   letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
@@ -53,11 +134,15 @@
 /* A click on a figure opens its page in a frame over the overview, see main.js. The
    other figures and all labels fade, and the frame grows out of the figure. */
 .tile,
-.tile-label { transition: opacity 0.2s ease, color 0.15s; }
+.tile-label,
+.part-title,
+.masthead { transition: opacity 0.2s ease, color 0.15s; }
 
 /* They go faster than they come back. */
-.overview.away .tile:not(.chosen),
-.overview.away .tile-label {
+.away .tile:not(.chosen),
+.away .tile-label,
+.away .part-title,
+.away .masthead {
   opacity: 0;
   transition-duration: 0.11s;
 }
@@ -78,6 +163,12 @@
   pointer-events: none;
 }
 
+/* A narrow window has two figures in a row, or one. */
 @media (max-width: 760px) {
-  .overview { gap: 20px; padding: 28px 16px; }
+  .masthead { padding: 28px 16px 0; }
+  .site-title .keep { display: inline; white-space: normal; }
+  .categories a { padding: 8px 9px; font-size: 12.5px; }
+  .overview { gap: 28px; padding: 24px 16px 32px; }
+  .tiles { gap: 16px 20px; }
+  .tile canvas { --size: min(290px, 80vw); }
 }

@@ -7,6 +7,8 @@
     <meta name="description" content="Interactive 3D companion to the paper 'Energy minimization for eight points on the sphere' by Kryvonos, Liehr and Taylor. Drag the points and watch the energy rise above the square antiprism." />
     <meta name="color-scheme" content="light" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" as="font" type="font/woff2" href="../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2" crossorigin />
+    <link rel="stylesheet" href="../shared/style.css" />
   </head>
   <body>
     <main>
@@ -50,7 +52,7 @@
               <button type="button" id="btn-competitor">Cube</button>
               <button type="button" id="btn-random">Random</button>
             </div>
-            <button class="btn primary" type="button" id="btn-relax">
+            <button class="btn primary" type="button" id="btn-relax" disabled>
               <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="currentColor" /></svg>
               Minimize
             </button>

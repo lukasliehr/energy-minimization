@@ -74,10 +74,12 @@ export class SphereScene {
    * inside = true is for points inside the ball, as in the picture of a three-sphere: a
    * point is then dragged parallel to the screen, and lines may be curved.
    * crossWeight makes the lines between points of different groups thinner.
+   * antipodal = true is for lines through the centre: point i and point i + count / 2 are
+   * the two ends of one line, and holding one of them marks both.
    */
   constructor(canvas, {
     count, handlers = {}, groupColors = ['--upper', '--lower'], pointRadius = 0.055, interactive = true,
-    inside = false, crossWeight = 1,
+    inside = false, crossWeight = 1, antipodal = false,
   }) {
     this.canvas = canvas;
     this.n = count;
@@ -86,7 +88,10 @@ export class SphereScene {
     this.pointRadius = pointRadius;
     this.inside = inside;
     this.crossWeight = crossWeight;
+    this.antipodal = antipodal;
     this.positions = new Float64Array(3 * this.n);
+    // The size of each point as a factor. A point of the size 0 is not there.
+    this.sizes = new Float64Array(this.n).fill(1);
     // Colours of the points and of the lines change by blending from one colouring to the next.
     const colors = (count) => Array.from({ length: count }, () => new THREE.Color());
     this.groupsFrom = new Array(this.n).fill(-1);
@@ -103,7 +108,7 @@ export class SphereScene {
     this.dragFar = false;
     this.hoverIndex = -1;
     this.zoom = 1;
-    this.theme = { ...COLORS, background: '#f9f9f7', groups: ['#2a78d6', '#149a6b'] };
+    this.theme = { ...COLORS, background: '#ffffff', groups: ['#2a78d6', '#149a6b'] };
 
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -275,7 +280,7 @@ export class SphereScene {
     const read = (variable, fallback) => css.getPropertyValue(variable).trim() || fallback;
     const theme = {
       ...COLORS,
-      background: read('--page', '#f9f9f7'),
+      background: read('--page', '#ffffff'),
       groups: this.groupColors.map((variable) => read(variable, '#7d7c76')),
     };
     this.theme = theme;
@@ -343,11 +348,17 @@ export class SphereScene {
     for (let i = 0; i < this.n; i++) this.points[i].position.set(Y[3 * i], Y[3 * i + 1], Y[3 * i + 2]);
   }
 
+  /** The size of each point as a factor between 0 and 1. A point of the size 0 is not drawn and cannot be held. */
+  setSizes(sizes) {
+    this.sizes.set(sizes);
+  }
+
   /**
-   * edges is a list of [i, j, weight] or [i, j, weight, pieces] with weight in (0, 1].
-   * A line gets thinner and paler as its weight falls, so that lines appear and vanish
-   * gradually. Without pieces the line is the straight segment between the two points.
-   * With pieces it is curved: each piece is a list of numbers x, y, z, x, y, z, ...
+   * edges is a list of [i, j, weight], [i, j, weight, pieces] or [i, j, weight, pieces, plain]
+   * with weight in (0, 1]. A line gets thinner and paler as its weight falls, so that lines
+   * appear and vanish gradually. Without pieces the line is the straight segment between
+   * the two points. With pieces it is curved: each piece is a list of numbers x, y, z, x,
+   * y, z, ... A plain line has the colour of a line between groups, whatever its ends.
    */
   setEdges(edges) {
     this.lastEdges = edges;
@@ -367,12 +378,14 @@ export class SphereScene {
       this.edges.setColorAt(index, color);
       index++;
     };
-    for (const [i, j, weight, pieces] of edges) {
+    for (const [i, j, weight, pieces, plain] of edges) {
       const pair = (i * (2 * this.n - i - 1)) / 2 + (j - i - 1);
-      const emphasis = this.emphasisFrom[pair] + (this.emphasisTo[pair] - this.emphasisFrom[pair]) * this.blend;
+      const emphasis = plain ? 1 : this.emphasisFrom[pair] + (this.emphasisTo[pair] - this.emphasisFrom[pair]) * this.blend;
       const strength = weight * emphasis;
       const radius = 0.0065 * strength;
-      color.copy(this.pairFrom[pair]).lerp(this.pairTo[pair], this.blend).lerp(background, 0.45 * (1 - strength));
+      if (plain) color.set(this.theme.edge);
+      else color.copy(this.pairFrom[pair]).lerp(this.pairTo[pair], this.blend);
+      color.lerp(background, 0.45 * (1 - strength));
       if (!pieces) {
         a.set(Y[3 * i], Y[3 * i + 1], Y[3 * i + 2]);
         b.set(Y[3 * j], Y[3 * j + 1], Y[3 * j + 2]);
@@ -493,7 +506,7 @@ export class SphereScene {
         const px = rect.left + (0.5 + 0.5 * projected.x) * rect.width;
         const py = rect.top + (0.5 - 0.5 * projected.y) * rect.height;
         const distance = Math.hypot(px - event.clientX, py - event.clientY);
-        if (distance >= threshold) continue;
+        if (distance >= threshold || this.sizes[i] < 0.5) continue;
         // Inside the ball the point in front wins: projected.z grows with the distance from the camera.
         const score = this.inside ? distance + 400 * projected.z : distance + (isNear(p) ? 0 : 1000);
         if (score < bestScore) { bestScore = score; best = i; }
@@ -611,12 +624,15 @@ export class SphereScene {
     this._placeFloor();
     this.scene.fog.near = distance - 0.4;
     this.scene.fog.far = distance + 3.4;
+    // With lines through the centre, the other end of a line is marked like the end that is held.
+    const marks = (held, i) => held >= 0 && (i === held || (this.antipodal && i === (held + this.n / 2) % this.n));
     for (let i = 0; i < this.n; i++) {
       const mesh = this.points[i];
       mesh.material.color.copy(this.pointFrom[i]).lerp(this.pointTo[i], this.blend);
-      const target = i === this.dragIndex ? 1.35 : i === this.hoverIndex ? 1.22 : 1;
+      const target = marks(this.dragIndex, i) ? 1.35 : marks(this.hoverIndex, i) ? 1.22 : 1;
       mesh.userData.scale += (target - mesh.userData.scale) * 0.25;
-      mesh.scale.setScalar(mesh.userData.scale);
+      mesh.visible = this.sizes[i] > 0.02;
+      mesh.scale.setScalar(mesh.userData.scale * Math.max(this.sizes[i], 0.02));
     }
     this.renderer.render(this.scene, this.camera);
   }

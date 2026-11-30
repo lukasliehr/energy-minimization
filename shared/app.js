@@ -3,9 +3,6 @@
 // from its description, see for example 8-S2/src/problem.js. A problem on the
 // three-sphere, like 9-S3, also has a picture that can be turned, see chart.js.
 
-import '@fontsource-variable/inter';
-import './style.css';
-
 import { SphereScene } from './scene.js';
 import { Trace } from './trace.js';
 import { space } from './math.js';
@@ -255,7 +252,7 @@ export function start(problem) {
     // The structure of the configuration at the end is known already, so its colours
     // can come in gradually on the way instead of switching on arrival.
     const last = path.frames[path.frames.length - 1];
-    const groups = (path.reachesMinimum && problem.detectGroups(last, state.groups)) || null;
+    const groups = (path.reachesMinimum && problem.detectGroups(last, state.groups, state.pose)) || null;
     // Which of the minimizers the way ends on.
     const shape = groups ? (problem.shapeOf?.(groups) ?? 0) : state.shape;
     // On the three-sphere the picture turns on the way, so that the minimizer ends up in
@@ -312,13 +309,14 @@ export function start(problem) {
   }
 
   // On a page with several minimizers the marks of the bar are named after the parts of
-  // the one that the page shows.
+  // the one that the page shows. A mark without a name keeps its tick, but is no button.
   let named = 0;
   function nameMarks() {
     if (!view?.labels || named === state.shape) return;
     named = state.shape;
     document.querySelectorAll('[data-view]').forEach((button, k) => {
       button.textContent = view.labels[named][k];
+      button.disabled = !view.labels[named][k];
       // The new name fades in.
       button.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: 'ease' });
     });
