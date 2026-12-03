@@ -258,7 +258,7 @@
   pointer-events: none;
 }
 
-/* A narrow window has two figures in a row, or one. */
+/* A narrow window, such as a phone, has two smaller figures in a row. */
 @media (max-width: 760px) {
   .masthead { padding: 28px 16px 0; }
   .site-title .keep { display: inline; white-space: normal; }
@@ -266,8 +266,10 @@
   .categories a { font-size: 13px; }
   .prose { padding: 36px 20px 56px; }
   .overview { gap: 28px; padding: 24px 16px 32px; }
-  .tiles { gap: 16px 20px; }
-  .tile { --size: min(290px, 80vw); }
+  /* Two figures in a row, each half as wide as the window allows. */
+  .tiles { gap: 18px 16px; }
+  .tile { --size: min(220px, calc((100vw - 48px) / 2)); }
+  .tile-label { max-width: var(--size); font-size: 13.5px; }
 }
 
 /* On a phone the bar has two rows of three entries. */
