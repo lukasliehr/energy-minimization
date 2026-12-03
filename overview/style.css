@@ -141,9 +141,9 @@
 
 /* ---- the bar at the bottom of the start page --------------------------------- */
 
-/* A line across the window, and below it, in the middle, a short description with the
-   note on the copyright beside it. Where the two do not fit into one row, the note
-   follows below. */
+/* A line across the window, and below it, in the middle, the note on the copyright.
+   A further paragraph in the bar stands beside the note, or above it where the two do
+   not fit into one row. */
 .footnote {
   display: flex;
   flex-wrap: wrap;
