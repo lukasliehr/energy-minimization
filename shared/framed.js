@@ -24,7 +24,10 @@ export function connect(scene, { restore }) {
   if (!framed()) return;
   const root = document.documentElement;
   const say = (type) => window.parent.postMessage({ type }, window.location.origin);
-  root.classList.add('framed', 'arriving');
+  // Everything but the sphere is hidden from the start, and at once: without 'at-once' it
+  // would fade out, and the frame could become visible while it still does, which showed
+  // the controls and the box for a moment before the sphere.
+  root.classList.add('framed', 'arriving', 'at-once');
 
   // What the overview may ask of the page.
   window.page = {
@@ -56,5 +59,8 @@ export function connect(scene, { restore }) {
   });
 
   // Two frames from now the first picture is on the screen.
-  requestAnimationFrame(() => requestAnimationFrame(() => say('page:ready')));
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    root.classList.remove('at-once');
+    say('page:ready');
+  }));
 }

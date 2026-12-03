@@ -78,6 +78,10 @@ export class SphereScene {
    * the two ends of one line, and holding one of them marks both.
    * room says how far the view stands back: with 1 the sphere fills the view, as in the
    * figures of the overview, and with a larger number it is smaller by that factor.
+   * The stylesheet can set both this and the height of the sphere in the view for a
+   * layout, with the properties --room and --lift of the canvas: --lift: 0 puts the
+   * sphere in the middle of the view, and 1, the default, above it, with room for the
+   * shadow below.
    */
   constructor(canvas, {
     count, handlers = {}, groupColors = ['--upper', '--lower'], pointRadius = 0.055, interactive = true,
@@ -92,6 +96,7 @@ export class SphereScene {
     this.crossWeight = crossWeight;
     this.antipodal = antipodal;
     this.room = room;
+    this.lift = 1;
     this.positions = new Float64Array(3 * this.n);
     // The size of each point as a factor. A point of the size 0 is not there.
     this.sizes = new Float64Array(this.n).fill(1);
@@ -484,7 +489,7 @@ export class SphereScene {
 
   /** The sphere sits this many pixels above the middle of the view, which leaves room for the floor below it. */
   _shift(distance) {
-    return Math.round(((FIT_BELOW - FIT_ABOVE) / 2) * this._pixelsPerUnit(distance));
+    return Math.round(this.lift * ((FIT_BELOW - FIT_ABOVE) / 2) * this._pixelsPerUnit(distance));
   }
 
   // ---- pointer interaction ------------------------------------------------
@@ -601,7 +606,11 @@ export class SphereScene {
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
     const half = Math.tan((this.camera.fov * Math.PI) / 360);
-    this.fitDistance = this.room * Math.max(FIT_WIDTH / (half * this.camera.aspect), (FIT_ABOVE + FIT_BELOW) / (2 * half));
+    const css = getComputedStyle(this.canvas);
+    const room = Number.parseFloat(css.getPropertyValue('--room')) || this.room;
+    const lift = Number.parseFloat(css.getPropertyValue('--lift'));
+    this.lift = Number.isFinite(lift) ? lift : 1;
+    this.fitDistance = room * Math.max(FIT_WIDTH / (half * this.camera.aspect), (FIT_ABOVE + FIT_BELOW) / (2 * half));
     // Keep the zoom chosen by the user and let the limits follow the size of the view.
     this.controls.minDistance = 0.42 * this.fitDistance;
     this.controls.maxDistance = 2.4 * this.fitDistance;
