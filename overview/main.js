@@ -74,10 +74,12 @@ function linesScene(canvas, problem) {
   return scene;
 }
 
+let frames = 0;
 function frame() {
   if (drawing) for (const scene of scenes.values()) scene.render();
-  // The figures appear once they are drawn.
-  body.classList.add('ready');
+  // The figures appear once they are drawn: their covers go, see style.css. This waits
+  // for the second picture, because a phone may show the first one a frame late.
+  if (frames < 2 && ++frames === 2) body.classList.add('ready');
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
@@ -130,6 +132,7 @@ for (const tile of tiles) {
     window.history.pushState({ page: true }, '', tile.getAttribute('href'));
     open(tile);
   });
+  tile.addEventListener('blur', () => tile.classList.remove('quiet'));
 }
 
 window.addEventListener('message', (event) => {
@@ -139,10 +142,12 @@ window.addEventListener('message', (event) => {
   if (type === 'page:ready' && (from(ahead) || from(shown))) (from(ahead) ? ahead : shown).frame.dataset.ready = 'yes';
   if (!from(shown)) return;
   if (type === 'page:ready') arrive(shown);
-  if (type === 'page:close') dismiss();
+  if (type === 'page:close') dismiss(event.data.keys === true);
 });
 window.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape' && shown) dismiss();
+  // A key shows where the keyboard is, see leave().
+  for (const tile of tiles) tile.classList.remove('quiet');
+  if (event.key === 'Escape' && shown) dismiss(true);
 });
 window.addEventListener('popstate', follow);
 
@@ -154,8 +159,9 @@ function follow() {
   else if (!tile && shown) leave(shown);
 }
 
-/** Close the page because the page asks for it. */
-function dismiss() {
+/** Close the page because the page asks for it, keys: with the keyboard. */
+function dismiss(keys) {
+  if (shown) shown.keys = keys;
   if (window.history.state?.page) {
     window.history.back();         // the address changes, and follow() closes the page
   } else {
@@ -274,6 +280,9 @@ async function leave(page) {
   tile.classList.remove('chosen');
   body.classList.remove('away');
   for (const part of parts) part.inert = false;
+  // The keyboard goes on from the figure. The frame that marks this is drawn only if the
+  // page was closed with the keyboard: after a tap or a click a phone would draw it too.
+  tile.classList.toggle('quiet', !page.keys);
   tile.focus({ preventScroll: true });
   shown = null;
   follow();                        // the address may have changed in the meantime

@@ -600,9 +600,15 @@ export class SphereScene {
 
   resize() {
     const width = Math.max(this.canvas.clientWidth, 1), height = Math.max(this.canvas.clientHeight, 1);
+    // Setting the size empties the canvas, also when the size stays the same, and the
+    // observer of the size calls this once at the start in any case. So the size is set
+    // only when it has changed, and the picture is then drawn again at once, see the end.
+    // Otherwise the canvas is empty until the next frame, which shows as a flicker,
+    // most of all on a phone, where the first frames take long.
+    const changed = width !== this.width || height !== this.height;
     this.width = width;
     this.height = height;
-    this.renderer.setSize(width, height, false);
+    if (changed) this.renderer.setSize(width, height, false);
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
     const half = Math.tan((this.camera.fov * Math.PI) / 360);
@@ -618,6 +624,7 @@ export class SphereScene {
     this.viewShift = null;
     // The page places the box with its text beside the sphere, see style.css.
     this.canvas.closest('.page')?.style.setProperty('--sphere-radius', `${this.circle().radius}px`);
+    if (changed && this.drawn) this.render();
   }
 
   render() {
@@ -649,5 +656,6 @@ export class SphereScene {
       mesh.scale.setScalar(mesh.userData.scale * Math.max(this.sizes[i], 0.02));
     }
     this.renderer.render(this.scene, this.camera);
+    this.drawn = true;
   }
 }

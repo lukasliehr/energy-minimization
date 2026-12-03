@@ -23,7 +23,7 @@ function framed() {
 export function connect(scene, { restore }) {
   if (!framed()) return;
   const root = document.documentElement;
-  const say = (type) => window.parent.postMessage({ type }, window.location.origin);
+  const say = (type, more) => window.parent.postMessage({ type, ...more }, window.location.origin);
   // Everything but the sphere is hidden from the start, and at once: without 'at-once' it
   // would fade out, and the frame could become visible while it still does, which showed
   // the controls and the box for a moment before the sphere.
@@ -48,14 +48,20 @@ export function connect(scene, { restore }) {
     restore,
   };
 
+  // Whether the page was last used with the keyboard. The overview marks the figure that
+  // it returns to only then, see leave() in overview/main.js.
+  let keys = false;
+  window.addEventListener('keydown', () => { keys = true; }, true);
+  window.addEventListener('pointerdown', () => { keys = false; }, true);
+
   // The way back closes the frame. Without this the overview would load inside it.
   document.querySelector('.links .back')?.addEventListener('click', (event) => {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    say('page:close');
+    say('page:close', { keys });
   });
   window.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') say('page:close');
+    if (event.key === 'Escape') say('page:close', { keys: true });
   });
 
   // Two frames from now the first picture is on the screen.

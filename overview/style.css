@@ -2,7 +2,11 @@
    each category. All have the title and the choice of the category at the top, and the
    figures in a row, centred in what is left of the window. */
 
-@view-transition { navigation: auto; }
+/* One page fades into the next where the browser can do it, on devices with a mouse.
+   On a phone the pages simply follow each other. */
+@media (hover: hover) {
+  @view-transition { navigation: auto; }
+}
 
 
 .listing {
@@ -105,7 +109,9 @@
   justify-items: center;
   gap: 2px;
   padding-bottom: 12px;
-  border-radius: 20px;
+  /* The frame that marks the figure for the keyboard has these corners, 6px further out.
+     With rounder ones the square corners of the picture would lie on the frame. */
+  border-radius: 12px;
   color: var(--ink-2);
   text-decoration: none;
 }
@@ -116,12 +122,28 @@
   height: var(--size);
   /* The click goes to the link. */
   pointer-events: none;
-  /* A figure appears once it is drawn, see main.js. */
-  opacity: 0;
+}
+
+/* A figure appears once it is drawn, see main.js, and it goes when a page opens out of
+   another figure. For both a cover in the colour of the page lies over the figure and
+   fades. The canvas itself is never made transparent: some phones do not draw a
+   three-dimensional picture without flicker while its transparency changes. */
+.tile { position: relative; }
+
+.tile::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: var(--size);
+  height: var(--size);
+  margin-left: calc(var(--size) / -2);
+  background: var(--page);
+  pointer-events: none;
   transition: opacity 0.25s ease;
 }
 
-.ready .tile canvas { opacity: 1; }
+.ready .tile::after { opacity: 0; }
 
 /* The description of the problem, in as many lines of about the same length as it needs
    below its figure. */
@@ -137,10 +159,16 @@
   transition: color 0.15s;
 }
 
-.tile:hover .tile-label,
-.tile:focus-visible .tile-label { color: var(--ink); }
+.tile:focus-visible:not(.quiet) .tile-label { color: var(--ink); }
+
+/* Under a pointer. A phone has none and would keep this on the figure that was tapped. */
+@media (hover: hover) {
+  .tile:hover .tile-label { color: var(--ink); }
+}
 
 .tile:focus-visible { outline-offset: 6px; }
+/* The figure to which a page was closed by a tap or a click is not marked, see main.js. */
+.tile.quiet:focus-visible { outline: none; }
 
 /* ---- the bar at the bottom of the start page --------------------------------- */
 
@@ -226,19 +254,23 @@
 
 /* A click on a figure opens its page in a frame over the overview, see main.js. The
    other figures and all labels fade, and the frame grows out of the figure. */
-.tile,
 .tile-label,
 .part-title,
 .masthead,
 .footnote { transition: opacity 0.2s ease, color 0.15s; }
 
 /* They go faster than they come back. */
-.away .tile:not(.chosen),
 .away .tile-label,
 .away .part-title,
 .away .masthead,
 .away .footnote {
   opacity: 0;
+  transition-duration: 0.11s;
+}
+
+/* The other figures go under their covers. */
+.away .tile:not(.chosen)::after {
+  opacity: 1;
   transition-duration: 0.11s;
 }
 
