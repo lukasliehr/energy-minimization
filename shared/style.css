@@ -460,7 +460,6 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .about p { margin: 0; }
-.about-note { color: var(--muted); font-size: 13px; }
 
 .about-links {
   display: flex;

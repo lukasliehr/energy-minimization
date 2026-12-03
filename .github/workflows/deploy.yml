@@ -28,7 +28,11 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
-      - uses: actions/configure-pages@v6
+      - id: pages
+        uses: actions/configure-pages@v6
+      # A visitor may still have a page of the version before, which names its own
+      # stylesheets and scripts. They stay in the site, see scripts/keep-assets.mjs.
+      - run: node scripts/keep-assets.mjs "${{ steps.pages.outputs.base_url }}/"
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
