@@ -193,6 +193,31 @@
 
 .prose p { margin: 0 0 14px; }
 
+/* A list of links: the title of each as the link, and below it who wrote it and where it is. */
+.link-list {
+  display: grid;
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.link-list li { display: grid; gap: 1px; }
+
+.link-list a {
+  justify-self: start;
+  color: var(--ink);
+  font-weight: 550;
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  transition: text-decoration-color 0.15s;
+}
+
+.link-list a:hover { text-decoration-color: var(--ink); }
+.link-list span { color: var(--muted); font-size: 14.5px; }
+
 /* ---- a page that is open ------------------------------------------------- */
 
 /* A click on a figure opens its page in a frame over the overview, see main.js. The
@@ -241,7 +266,7 @@
   .tile { --size: min(290px, 80vw); }
 }
 
-/* On a phone the bar has two rows, of three entries and of two. */
+/* On a phone the bar has two rows of three entries. */
 @media (max-width: 520px) {
   .categories {
     display: grid;
@@ -252,5 +277,4 @@
   }
 
   .categories a { grid-column: span 2; padding-bottom: 9px; }
-  .categories a:nth-child(n + 4) { grid-column: span 3; }
 }
