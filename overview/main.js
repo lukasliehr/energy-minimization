@@ -22,7 +22,7 @@ const problems = {
 const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Everything on the page except a page that is open: it fades and cannot be used while one is.
 const body = document.body;
-const parts = [document.querySelector('.masthead'), document.querySelector('.overview')];
+const parts = [...document.querySelectorAll('.masthead, .overview, .footnote')];
 const tiles = [...document.querySelectorAll('.tile')];
 const scenes = new Map();          // the scene of each tile that has one
 let drawing = true;

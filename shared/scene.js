@@ -76,10 +76,12 @@ export class SphereScene {
    * crossWeight makes the lines between points of different groups thinner.
    * antipodal = true is for lines through the centre: point i and point i + count / 2 are
    * the two ends of one line, and holding one of them marks both.
+   * room says how far the view stands back: with 1 the sphere fills the view, as in the
+   * figures of the overview, and with a larger number it is smaller by that factor.
    */
   constructor(canvas, {
     count, handlers = {}, groupColors = ['--upper', '--lower'], pointRadius = 0.055, interactive = true,
-    inside = false, crossWeight = 1, antipodal = false,
+    inside = false, crossWeight = 1, antipodal = false, room = 1,
   }) {
     this.canvas = canvas;
     this.n = count;
@@ -89,6 +91,7 @@ export class SphereScene {
     this.inside = inside;
     this.crossWeight = crossWeight;
     this.antipodal = antipodal;
+    this.room = room;
     this.positions = new Float64Array(3 * this.n);
     // The size of each point as a factor. A point of the size 0 is not there.
     this.sizes = new Float64Array(this.n).fill(1);
@@ -598,12 +601,14 @@ export class SphereScene {
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
     const half = Math.tan((this.camera.fov * Math.PI) / 360);
-    this.fitDistance = Math.max(FIT_WIDTH / (half * this.camera.aspect), (FIT_ABOVE + FIT_BELOW) / (2 * half));
+    this.fitDistance = this.room * Math.max(FIT_WIDTH / (half * this.camera.aspect), (FIT_ABOVE + FIT_BELOW) / (2 * half));
     // Keep the zoom chosen by the user and let the limits follow the size of the view.
     this.controls.minDistance = 0.42 * this.fitDistance;
     this.controls.maxDistance = 2.4 * this.fitDistance;
     this.camera.position.setLength(this.fitDistance * this.zoom);
     this.viewShift = null;
+    // The page places the box with its text beside the sphere, see style.css.
+    this.canvas.closest('.page')?.style.setProperty('--sphere-radius', `${this.circle().radius}px`);
   }
 
   render() {

@@ -92,6 +92,8 @@ export function start(problem) {
   try {
     scene = new SphereScene($('scene'), {
       ...sceneOptions(problem),
+      // A little smaller than the view allows, so that the page has air around the sphere.
+      room: 1.16,
       handlers: {
         onInteract: () => scene.setAutoRotate(false),
         onDragStart: () => {

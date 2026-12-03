@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Lean Verification and Computer-Assisted Proofs in Extremal Geometry</title>
+    <title>Lean Verification and Computer-Assisted Proofs in Geometry</title>
     <meta name="description" content="Interactive visualizations of extremal configurations whose optimality is proved with computer assistance and verified in Lean: points on the sphere and on the three-sphere, and lines through the origin." />
     <meta name="color-scheme" content="light" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -13,37 +13,43 @@
   </head>
   <body class="listing">
     <header class="masthead">
-      <h1 class="site-title"><span class="keep">Lean Verification and Computer‑Assisted Proofs</span> in Extremal Geometry</h1>
+      <h1 class="site-title"><span class="keep">Lean Verification and Computer‑Assisted Proofs in Geometry</span></h1>
       <nav class="categories" aria-label="Categories">
         <a href="./" aria-current="page">Home</a>
         <a href="./S2/">Points on <span class="bb">𝕊</span>²</a>
         <a href="./S3/">Points on <span class="bb">𝕊</span>³</a>
         <a href="./lines/">Lines in <span class="bb">ℝ</span>³</a>
+        <a href="./about/">About</a>
       </nav>
     </header>
     <main class="overview">
       <section class="part" aria-labelledby="part-title">
         <h2 class="part-title" id="part-title">Most recent solutions:</h2>
         <div class="tiles">
-          <a class="tile" href="./lines-R3/" aria-label="Lines through the origin in three dimensions">
+          <a class="tile" href="./lines-R3/" aria-label="Optimal packings of up to 12 lines through the origin in three dimensions">
             <canvas data-problem="lines-R3"></canvas>
-            <span class="tile-label">Lines in <span class="bb">ℝ</span>³</span>
+            <span class="tile-label">Optimal packings of up to 12 lines in <span class="bb">ℝ</span>³</span>
           </a>
-          <a class="tile" href="./11-S2/" aria-label="Eleven points on the sphere">
+          <a class="tile" href="./11-S2/" aria-label="Thomson’s problem for 11 points on the sphere">
             <canvas data-problem="11-S2"></canvas>
-            <span class="tile-label"><i>N</i> = 11 on <span class="bb">𝕊</span>²</span>
+            <span class="tile-label">Thomson’s problem for 11 points on <span class="bb">𝕊</span>²</span>
           </a>
-          <a class="tile" href="./14-S2/" aria-label="Fourteen points on the sphere">
+          <a class="tile" href="./14-S2/" aria-label="Thomson’s problem for 14 points on the sphere">
             <canvas data-problem="14-S2"></canvas>
-            <span class="tile-label"><i>N</i> = 14 on <span class="bb">𝕊</span>²</span>
+            <span class="tile-label">Thomson’s problem for 14 points on <span class="bb">𝕊</span>²</span>
           </a>
-          <a class="tile" href="./8-S2/" aria-label="Eight points on the sphere">
+          <a class="tile" href="./8-S2/" aria-label="Energy minimization for all Riesz s-energies of 8 points on the sphere">
             <canvas data-problem="8-S2"></canvas>
-            <span class="tile-label"><i>N</i> = 8 on <span class="bb">𝕊</span>²</span>
+            <span class="tile-label">Energy minimization for all Riesz <i>s</i>‑energies of 8 points on <span class="bb">𝕊</span>²</span>
           </a>
         </div>
       </section>
     </main>
+    <footer class="footnote">
+      <!-- The description at the bottom of the pages goes here. It is the same on the start page, the pages of the categories and the About page. -->
+      <p>Text to follow.</p>
+      <p class="copyright">© 2026 The authors</p>
+    </footer>
 
     <script type="module" src="./overview/main.js"></script>
   </body>

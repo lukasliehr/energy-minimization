@@ -20,6 +20,7 @@ export default defineConfig({
         S2: 'S2/index.html',
         S3: 'S3/index.html',
         lines: 'lines/index.html',
+        about: 'about/index.html',
         'lines-R3': 'lines-R3/index.html',
         '6-S3': '6-S3/index.html',
         '7-S3': '7-S3/index.html',

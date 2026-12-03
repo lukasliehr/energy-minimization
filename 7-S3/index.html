@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="../shared/style.css" />
   </head>
   <body>
-    <main>
+    <main class="page">
       <section class="stage" aria-label="Interactive visualization">
         <div class="view">
           <nav class="links" aria-label="Links">
@@ -58,6 +58,16 @@
           </div>
         </div>
       </section>
+
+      <aside class="about" aria-label="The result">
+        <h2>Harmonic energy minimization for 7 points on <span class="bb">𝕊</span>³</h2>
+        <p>The harmonic energy of seven points on the three-sphere, the sum of 1/‖<i>x</i> − <i>y</i>‖² over all pairs of points, has the minimum 19/2.</p>
+        <p>The minimizer is unique up to rotations and reflections: a square on a great circle together with an equilateral triangle on the orthogonal great circle.</p>
+        <p class="about-note">The proof is computer-assisted and verified in Lean.</p>
+        <div class="about-links">
+          <a class="btn" href="https://github.com/lukasliehr/Harmonic-Energy-7-Points-S3" target="_blank" rel="noopener">Repository<span aria-hidden="true"> ↗</span></a>
+        </div>
+      </aside>
     </main>
 
     <script type="module" src="./src/main.js"></script>

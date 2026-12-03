@@ -1,4 +1,4 @@
-# Lean Verification and Computer-Assisted Proofs in Extremal Geometry
+# Lean Verification and Computer-Assisted Proofs in Geometry
 
 Interactive visualizations of extremal configurations whose optimality is proved with computer assistance and verified in Lean. The start page shows the most recent solutions, and each of the three categories below has a page of its own: [`S2`](S2/), [`S3`](S3/) and [`lines`](lines/).
 
