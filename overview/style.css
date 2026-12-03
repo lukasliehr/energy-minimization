@@ -283,4 +283,7 @@
   }
 
   .categories a { grid-column: span 2; padding-bottom: 9px; }
+  /* No stroke under the page that is open: in two rows it would stand between them. The
+     page is marked by its darker name alone. */
+  .categories a[aria-current="page"] { border-bottom-color: transparent; }
 }
